@@ -14,6 +14,8 @@ let board;
 let selected = null;
 let currentPlayer = 1;
 let events = [];
+let gameOver = false;
+let winner = null;
 
 const TOTAL_PLAYERS = 2;
 const START_COLS = [1, 2, 3, 4, 5, 6];
@@ -42,7 +44,35 @@ function nextTurn() {
   addEvent('Turno del jugador ' + currentPlayer);
 }
 
+function checkVictory() {
+  let player1Count = 0;
+  let player2Count = 0;
+
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      const character = board.read(row, col);
+
+      if (character instanceof Entity) {
+        if (character.player === 1) player1Count++;
+        if (character.player === 2) player2Count++;
+      }
+    }
+  }
+
+  if (player1Count === 0 || player2Count === 0) {
+    winner = player1Count > 0 ? 1 : 2;
+    gameOver = true;
+    selected = null;
+    addEvent('¡Jugador ' + winner + ' gana la partida!');
+    return true;
+  }
+
+  return false;
+}
+
 function mousePressed() {
+  if (gameOver) return;
+
   const boardX = mouseX;
   const boardY = mouseY;
 
@@ -107,7 +137,10 @@ function mousePressed() {
       }
 
       selected = null;
-      nextTurn();
+
+      if (!checkVictory()) {
+        nextTurn();
+      }
     } else {
       addEvent('Ataque fuera de alcance o bloqueado');
     }
@@ -179,6 +212,8 @@ function reset() {
   selected = null;
   currentPlayer = 1;
   events = [];
+  gameOver = false;
+  winner = null;
 
   addEvent('Nueva partida iniciada');
   addEvent('Comienza el jugador 1');

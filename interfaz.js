@@ -1,4 +1,3 @@
-
 function draw() {
   background('#faf7f0');
 
@@ -45,13 +44,22 @@ function drawPanel() {
 function drawTurn(x, y, w) {
   noStroke();
 
-  fill(currentPlayer === 1 ? '#e6f0ff' : '#e5f4e9');
+  const playerColor = winner === 1 ? '#245c9b' : '#247443';
+  const panelColor = winner === 1 ? '#e6f0ff' : '#e5f4e9';
+
+  fill(gameOver ? panelColor : (currentPlayer === 1 ? '#e6f0ff' : '#e5f4e9'));
   rect(x, y, w, 43, 8);
 
-  fill(currentPlayer === 1 ? '#245c9b' : '#247443');
+  fill(gameOver ? playerColor : (currentPlayer === 1 ? '#245c9b' : '#247443'));
   textSize(13);
   textStyle(BOLD);
-  text('TURNO DEL JUGADOR ' + currentPlayer, x + 10, y + 7);
+  text(
+    gameOver
+      ? '¡GANA EL JUGADOR ' + winner + '!'
+      : 'TURNO DEL JUGADOR ' + currentPlayer,
+    x + 10,
+    y + 7
+  );
 
   textStyle(NORMAL);
   textSize(9);
@@ -198,7 +206,7 @@ function drawTeamColumn(x, y, w, player) {
 }
 
 function drawAttackRange() {
-  if (!selected) return;
+  if (!selected || gameOver) return;
 
   push();
 
