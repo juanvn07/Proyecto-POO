@@ -1,3 +1,4 @@
+
 function draw() {
   background('#faf7f0');
 
@@ -13,6 +14,8 @@ function draw() {
     outlineWeight: 1
   });
 
+  drawAttackRange();
+  drawTeamMarkers();
   drawPanel();
 }
 
@@ -43,14 +46,30 @@ function drawTurn(x, y, w) {
   noStroke();
 
   fill(currentPlayer === 1 ? '#e6f0ff' : '#e5f4e9');
-  rect(x, y, w, 36, 8);
+  rect(x, y, w, 43, 8);
 
   fill(currentPlayer === 1 ? '#245c9b' : '#247443');
   textSize(13);
   textStyle(BOLD);
-  text('TURNO DEL JUGADOR ' + currentPlayer, x + 10, y + 11);
+  text('TURNO DEL JUGADOR ' + currentPlayer, x + 10, y + 7);
 
   textStyle(NORMAL);
+  textSize(9);
+
+  fill('#3778b9');
+  circle(x + 13, y + 31, 7);
+  fill('#555555');
+  text('J1', x + 20, y + 26);
+
+  fill('#328456');
+  circle(x + 53, y + 31, 7);
+  fill('#555555');
+  text('J2', x + 60, y + 26);
+
+  fill('#e0aa36');
+  rect(x + 96, y + 27, 9, 9, 2);
+  fill('#555555');
+  text('Rango de ataque', x + 110, y + 26);
 }
 
 function drawSelected(x, y, w) {
@@ -176,6 +195,60 @@ function drawTeamColumn(x, y, w, player) {
     fill(character.vida <= 2 ? '#dc5555' : '#45a477');
     rect(barX, barY, barW * ratio, 3, 2);
   }
+}
+
+function drawAttackRange() {
+  if (!selected) return;
+
+  push();
+
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      if (!selected.canAttackPosition(row, col)) continue;
+
+      const target = board.read(row, col);
+
+      if (target instanceof Obstacle) continue;
+      if (target instanceof Entity && target.player === selected.player) continue;
+
+      const x = col * CELL + 4;
+      const y = row * CELL + 4;
+
+      noStroke();
+      fill(224, 170, 54, 45);
+      rect(x, y, CELL - 8, CELL - 8, 6);
+
+      noFill();
+      stroke('#d9a12f');
+      strokeWeight(2);
+      rect(x, y, CELL - 8, CELL - 8, 6);
+    }
+  }
+
+  pop();
+}
+
+function drawTeamMarkers() {
+  push();
+
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      const character = board.read(row, col);
+
+      if (!(character instanceof Entity)) continue;
+
+      const color = character.player === 1 ? '#3778b9' : '#328456';
+      const x = col * CELL + CELL - 8;
+      const y = row * CELL + CELL - 8;
+
+      stroke('#ffffff');
+      strokeWeight(1.5);
+      fill(color);
+      circle(x, y, 10);
+    }
+  }
+
+  pop();
 }
 
 function drawEvents(x, y, w) {

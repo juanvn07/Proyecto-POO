@@ -119,8 +119,14 @@ class Entity {
     return true;
   }
 
-  canAttack(target) {
+  canAttackPosition(row, col) {
     return false;
+  }
+
+  canAttack(target) {
+    return target instanceof Entity &&
+      target.player !== this.player &&
+      this.canAttackPosition(target.row, target.col);
   }
 
   attack(row, col) {
@@ -128,8 +134,6 @@ class Entity {
 
     const target = this.board.read(row, col);
 
-    if (!(target instanceof Entity)) return false;
-    if (target.player === this.player) return false;
     if (!this.canAttack(target)) return false;
 
     const defeated = target.recibirDanio(this.danio);
@@ -183,9 +187,9 @@ class Elfo extends Entity {
     return dr <= 1 && dc <= 1 && dr + dc > 0;
   }
 
-  canAttack(target) {
-    const dr = Math.abs(this.row - target.row);
-    const dc = Math.abs(this.col - target.col);
+  canAttackPosition(row, col) {
+    const dr = Math.abs(this.row - row);
+    const dc = Math.abs(this.col - col);
     return dr === 1 && dc === 1;
   }
 }
@@ -203,9 +207,9 @@ class Duende extends Entity {
            (dr === 0 && dc === 1);
   }
 
-  canAttack(target) {
-    const dr = Math.abs(this.row - target.row);
-    const dc = Math.abs(this.col - target.col);
+  canAttackPosition(row, col) {
+    const dr = Math.abs(this.row - row);
+    const dc = Math.abs(this.col - col);
 
     return (dr === 1 && dc === 0) ||
            (dr === 0 && dc === 1);
@@ -229,20 +233,14 @@ class Dragon extends Entity {
       caminoLibre(this.board, this.row, this.col, row, col);
   }
 
-  canAttack(target) {
-    const dr = Math.abs(this.row - target.row);
-    const dc = Math.abs(this.col - target.col);
+  canAttackPosition(row, col) {
+    const dr = Math.abs(this.row - row);
+    const dc = Math.abs(this.col - col);
 
     return dr === dc &&
       dr >= 2 &&
       dr <= 3 &&
-      caminoLibre(
-        this.board,
-        this.row,
-        this.col,
-        target.row,
-        target.col
-      );
+      caminoLibre(this.board, this.row, this.col, row, col);
   }
 }
 
@@ -261,9 +259,9 @@ class Zorro extends Entity {
       caminoLibre(this.board, this.row, this.col, row, col);
   }
 
-  canAttack(target) {
-    const dr = Math.abs(this.row - target.row);
-    const dc = Math.abs(this.col - target.col);
+  canAttackPosition(row, col) {
+    const dr = Math.abs(this.row - row);
+    const dc = Math.abs(this.col - col);
 
     const aligned = dr === 0 || dc === 0 || dr === dc;
     const distance = Math.max(dr, dc);
@@ -271,13 +269,7 @@ class Zorro extends Entity {
     return aligned &&
       distance >= 2 &&
       distance <= 4 &&
-      caminoLibre(
-        this.board,
-        this.row,
-        this.col,
-        target.row,
-        target.col
-      );
+      caminoLibre(this.board, this.row, this.col, row, col);
   }
 }
 
@@ -297,21 +289,15 @@ class Tortuga extends Entity {
       caminoLibre(this.board, this.row, this.col, row, col);
   }
 
-  canAttack(target) {
-    const dr = Math.abs(this.row - target.row);
-    const dc = Math.abs(this.col - target.col);
+  canAttackPosition(row, col) {
+    const dr = Math.abs(this.row - row);
+    const dc = Math.abs(this.col - col);
 
     const valid = (dr === 2 && dc === 0) ||
                   (dr === 0 && dc === 2);
 
     return valid &&
-      caminoLibre(
-        this.board,
-        this.row,
-        this.col,
-        target.row,
-        target.col
-      );
+      caminoLibre(this.board, this.row, this.col, row, col);
   }
 }
 
@@ -330,21 +316,15 @@ class Buho extends Entity {
       caminoLibre(this.board, this.row, this.col, row, col);
   }
 
-  canAttack(target) {
-    const dr = Math.abs(this.row - target.row);
-    const dc = Math.abs(this.col - target.col);
+  canAttackPosition(row, col) {
+    const dr = Math.abs(this.row - row);
+    const dc = Math.abs(this.col - col);
 
     const valid = (dr === 3 && dc === 0) ||
                   (dr === 0 && dc === 3);
 
     return valid &&
-      caminoLibre(
-        this.board,
-        this.row,
-        this.col,
-        target.row,
-        target.col
-      );
+      caminoLibre(this.board, this.row, this.col, row, col);
   }
 }
 
